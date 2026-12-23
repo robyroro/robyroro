@@ -20,6 +20,3 @@ await Promise.all(jobs.map(async ([name, width]) => {
   writeFileSync(new URL(`./data/recompensated-${name}.webp`, import.meta.url), out);
   console.log(name, Math.round(out.length / 1024), 'KB');
 }));
-const shade = await sharp(`${site}/public/brand/shade.webp`).webp({ quality: 86, effort: 6 }).toBuffer();
-writeFileSync(new URL('./data/shade.webp', import.meta.url), shade);
-console.log('shade', Math.round(shade.length / 1024), 'KB');
