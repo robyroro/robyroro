@@ -1,0 +1,46 @@
+name: Draw the portrait
+
+# The header of the README is one comma for each contribution of the last year. Every
+# morning it is drawn again and kept on the branch "portrait", always as a single commit,
+# so the history of main stays clean. If anything fails, yesterday's portrait remains.
+
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "tools/readme/**"
+      - ".github/workflows/portrait.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: portrait
+
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Draw
+        run: node tools/readme/portrait.mjs "$GITHUB_REPOSITORY_OWNER" "$RUNNER_TEMP/portrait"
+
+      - name: Publish on the portrait branch
+        run: |
+          cd "$RUNNER_TEMP/portrait"
+          git init -q -b portrait
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -q -m "Portrait of $(date -u +%F)"
+          git push -q --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" portrait
